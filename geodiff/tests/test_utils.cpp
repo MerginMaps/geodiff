@@ -25,6 +25,16 @@ TEST( UtilsTest, test_unicode )
   printFileToStdout( "CUCO.JSON", json );
 }
 
+#ifdef WIN32
+TEST( UtilsTest, test_path_to_extended )
+{
+  EXPECT_EQ( pathToExtended( "C:\\data\\a.gpkg" ), L"\\\\?\\C:\\data\\a.gpkg" );
+  EXPECT_EQ( pathToExtended( "\\\\server\\share\\data\\a.gpkg" ), L"\\\\?\\UNC\\server\\share\\data\\a.gpkg" );
+  EXPECT_EQ( pathToExtended( "//server/share/data/a.gpkg" ), L"\\\\?\\UNC\\server\\share\\data\\a.gpkg" );
+  EXPECT_EQ( pathToExtended( "\\\\?\\C:\\data\\a.gpkg" ), L"\\\\?\\C:\\data\\a.gpkg" );
+  EXPECT_EQ( pathToExtended( "\\\\?\\UNC\\server\\share\\a.gpkg" ), L"\\\\?\\UNC\\server\\share\\a.gpkg" );
+}
+#endif
 
 int main( int argc, char **argv )
 {
