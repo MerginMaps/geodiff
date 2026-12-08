@@ -547,6 +547,11 @@ std::wstring pathToExtended( const std::string &path )
     return L"";
   std::wstring fullpath_s( fullpath );
   free( fullpath );
+  if ( fullpath_s.size() >= 2 && fullpath_s[0] == L'\\' && fullpath_s[1] == L'\\' )
+  {
+    // Network path \\server\share needs the \\?\UNC\server\share form
+    return std::wstring( L"\\\\?\\UNC" ) + fullpath_s.substr( 1 );
+  }
   return std::wstring( L"\\\\?\\" ) + fullpath_s;
 }
 #endif

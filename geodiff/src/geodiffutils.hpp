@@ -179,6 +179,7 @@ std::string wstringToString( const std::wstring &wStr );
 
 /**
  * Returns absolute path prefixed with \\?\ for long path handling.
+ * A network path \\server\share gets the \\?\UNC\server\share form.
  * \throws GeoDiffException if path can't be converted/resolved
  */
 std::wstring pathToExtended( const std::string &path );
