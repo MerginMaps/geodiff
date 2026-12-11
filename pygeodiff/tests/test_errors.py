@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-    :copyright: (c) 2020 Peter Petrik
-    :license: MIT, see LICENSE for more details.
+:copyright: (c) 2020 Peter Petrik
+:license: MIT, see LICENSE for more details.
 """
 
 import shutil

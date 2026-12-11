@@ -6,6 +6,5 @@
 
 from pygeodiff import GeoDiff
 
-
 geodiff = GeoDiff()
 print("pygeodiff " + geodiff.version())
