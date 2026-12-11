@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-    pygeodiff.main
-    --------------
-    Main entry of the library
-    :copyright: (c) 2019-2022 Lutra Consulting Ltd.
-    :license: MIT, see LICENSE for more details.
+pygeodiff.main
+--------------
+Main entry of the library
+:copyright: (c) 2019-2022 Lutra Consulting Ltd.
+:license: MIT, see LICENSE for more details.
 """
 
 import weakref

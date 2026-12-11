@@ -85,42 +85,30 @@ def test_geodiff_rebase_happy_path_single_table(
     }
 
     with user_a.open() as conn_a:
-        conn_a.execute(
-            """
+        conn_a.execute("""
             UPDATE species SET name='Maple_updated' WHERE species_id = 'MPL'
-            """
-        )
-        conn_a.execute(
-            """
+            """)
+        conn_a.execute("""
             INSERT INTO species (species_id, name) VALUES (
                 'BCH', 'Birch'
             )
-            """
-        )
+            """)
 
     with user_b.open() as conn_b:
-        conn_b.execute(
-            """
+        conn_b.execute("""
             UPDATE species SET name='Oak_updated' WHERE species_id = 'OAK'
-            """
-        )
-        conn_b.execute(
-            """
+            """)
+        conn_b.execute("""
             INSERT INTO species (species_id, name) VALUES (
                 'SPC', 'Spruce'
             )
-            """
-        )
-        conn_b.execute(
-            """
+            """)
+        conn_b.execute("""
             DELETE FROM trees WHERE species_id = 'PIN'
-            """
-        )
-        conn_b.execute(
-            """
+            """)
+        conn_b.execute("""
             DELETE FROM species WHERE species_id = 'PIN'
-            """
-        )
+            """)
 
     # Set the argument order. Rebased db has "their" changes before "mine".
     if user_a_data_first:
@@ -192,56 +180,40 @@ def test_geodiff_rebase_happy_path_fk_tables(
     }
 
     with user_a.open() as conn_a:
-        conn_a.execute(
-            """
+        conn_a.execute("""
             INSERT INTO species (species_id, name) VALUES (
                 'BCH', 'Birch'
             )
-            """
-        )
-        conn_a.execute(
-            """
+            """)
+        conn_a.execute("""
             INSERT INTO trees (tree_id, species_id, age) VALUES (
                 20251103005, 'BCH', 46
             )
-            """
-        )
-        conn_a.execute(
-            """
+            """)
+        conn_a.execute("""
             DELETE FROM trees WHERE tree_id = 20251103003
-            """
-        )
-        conn_a.execute(
-            """
+            """)
+        conn_a.execute("""
             DELETE FROM species WHERE species_id = 'PIN'
-            """
-        )
-        conn_a.execute(
-            """
+            """)
+        conn_a.execute("""
             UPDATE trees SET age=1 WHERE tree_id=20251103001
-            """
-        )
+            """)
 
     with user_b.open() as conn_b:
-        conn_b.execute(
-            """
+        conn_b.execute("""
             INSERT INTO species (species_id, name) VALUES (
                 'SPC', 'Spruce'
             )
-            """
-        )
-        conn_b.execute(
-            """
+            """)
+        conn_b.execute("""
             INSERT INTO trees (tree_id, species_id, age) VALUES (
                 20251103004, 'SPC', 29
             )
-            """
-        )
-        conn_b.execute(
-            """
+            """)
+        conn_b.execute("""
             UPDATE trees SET age=99 WHERE tree_id=20251103002
-            """
-        )
+            """)
 
     # Set the argument order. Rebased db has "their" changes before "mine".
     if user_a_data_first:
@@ -288,18 +260,14 @@ def test_geodiff_rebase_conflicting_edits(user_a_data_first, driver, tmp_path):
 
     # Apply changes to databases (both users edit same value)
     with user_a.open() as conn_a:
-        conn_a.execute(
-            """
+        conn_a.execute("""
             UPDATE species SET name='Maple_A' WHERE species_id='MPL'
-            """
-        )
+            """)
 
     with user_b.open() as conn_b:
-        conn_b.execute(
-            """
+        conn_b.execute("""
             UPDATE species SET name='Maple_B' WHERE species_id='MPL'
-            """
-        )
+            """)
 
     # Set the argument order. Rebased db has "their" changes before "mine".
     if user_a_data_first:
@@ -358,22 +326,18 @@ def test_geodiff_rebase_unique_constraint_violation(
 
     # Apply changes to databases (both users create the same species_id)
     with user_a.open() as conn_a:
-        conn_a.execute(
-            """
+        conn_a.execute("""
             INSERT INTO species (species_id, name) VALUES (
                 'BCH', 'Birch'
             )
-            """
-        )
+            """)
 
     with user_b.open() as conn_b:
-        conn_b.execute(
-            """
+        conn_b.execute("""
             INSERT INTO species (species_id, name) VALUES (
                 'BCH', 'Beech'
             )
-            """
-        )
+            """)
 
     # Set the argument order. Rebased db has "their" changes before "mine".
     if user_a_data_first:
@@ -412,26 +376,20 @@ def test_geodiff_rebase_fkey_constraint_violation(user_a_data_first, driver, tmp
     # Apply changes to databases (user_a deletes species_id for tree inserted by user_b)
     with user_a.open() as conn_a:
         # Delete pine trees and parent pine species
-        conn_a.execute(
-            """
+        conn_a.execute("""
             DELETE FROM trees WHERE species_id = 'PIN'
-            """
-        )
-        conn_a.execute(
-            """
+            """)
+        conn_a.execute("""
             DELETE FROM species WHERE species_id = 'PIN'
-            """
-        )
+            """)
 
     with user_b.open() as conn_b:
         # Add a pine tree
-        conn_b.execute(
-            """
+        conn_b.execute("""
             INSERT INTO trees (tree_id, species_id, age) VALUES (
                 20251103004, 'PIN', 101
             )
-            """
-        )
+            """)
 
     # Set the argument order. Rebased db has "their" changes before "mine".
     if user_a_data_first:

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-    :copyright: (c) 2022 Alexander Bruy
-    :license: MIT, see LICENSE for more details.
+:copyright: (c) 2022 Alexander Bruy
+:license: MIT, see LICENSE for more details.
 """
 
 from .testutils import GeoDiffTests
