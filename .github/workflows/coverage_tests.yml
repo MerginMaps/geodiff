@@ -23,7 +23,7 @@ jobs:
 
       - name: start PG database
         run: |
-          sudo pg_ctlcluster 16 main start
+          sudo pg_ctlcluster $(ls /usr/lib/postgresql | sort -V | tail -1) main start
           sudo pg_lsclusters
 
       - name: create PG user
