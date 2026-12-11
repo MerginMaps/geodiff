@@ -70,8 +70,9 @@ jobs:
       - name: Prepare coverage report
         run: |
           cd build_coverage_lnx
-          lcov --directory . --capture --ignore-errors mismatch --output-file coverage.info
-          lcov --remove coverage.info '*/tests/*' '/usr/*' '*googletest/*' '*/3rdparty/*' --output-file coverage.info
+          lcov --directory . --capture --ignore-errors mismatch \
+              --exclude '*/tests/*' --exclude '/usr/*' --exclude '*googletest/*' --exclude '*/3rdparty/*' \
+              --output-file coverage.info
           lcov --list coverage.info
 
       - name: Coveralls
