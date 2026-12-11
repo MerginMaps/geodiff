@@ -348,11 +348,11 @@ TEST( ChangesetUtils, test_concat_changesets_multiple_tables )
     std::make_pair( "foo", std::vector<ChangesetEntry>( {
       ChangesetEntry::make( &tableFoo, ChangesetEntry::OpInsert, {},
       { Value::makeInt( 123 ), Value::makeText( "hello" ), Value::makeInt( 5 ) }
-                          ) } ) ),
+                                                        ) } ) ),
     std::make_pair( "bar", std::vector<ChangesetEntry>( {
       ChangesetEntry::make( &tableBar, ChangesetEntry::OpInsert, {},
       { Value::makeInt( 123 ), Value::makeText( ":-)" ) }
-                          ) } ) )
+                                                        ) } ) )
   } );
 
   testConcat( "multi-unrelated-insert-update",
@@ -366,12 +366,12 @@ TEST( ChangesetUtils, test_concat_changesets_multiple_tables )
     std::make_pair( "foo", std::vector<ChangesetEntry>( {
       ChangesetEntry::make( &tableFoo, ChangesetEntry::OpInsert, {},
       { Value::makeInt( 123 ), Value::makeText( "hello" ), Value::makeInt( 5 ) }
-                          ) } ) ),
+                                                        ) } ) ),
     std::make_pair( "bar", std::vector<ChangesetEntry>( {
       ChangesetEntry::make( &tableBar, ChangesetEntry::OpUpdate,
       { Value::makeInt( 123 ), Value::makeText( "ha!" ) },
       { Value(), Value::makeText( ":-)" ) }
-                          ) } ) )
+                                                        ) } ) )
   } );
 }
 
