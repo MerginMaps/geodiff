@@ -178,7 +178,7 @@ TEST( SingleCommitSqlite3Test, GpkgTriggersTest )
                      pathjoin( "gpkg_triggers", "db-base.gpkg" ),
                      pathjoin( "gpkg_triggers", "db-modified.gpkg" ),
                      GEODIFF_changesCount( testContext(),
-                         pathjoin( testdir(), "gpkg_triggers", "modified-changeset.diff" ).c_str() )
+                       pathjoin( testdir(), "gpkg_triggers", "modified-changeset.diff" ).c_str() )
                    );
 
   bool ret2 = GEODIFF_createRebasedChangeset(
