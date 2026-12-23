@@ -28,6 +28,7 @@
 #include <sstream>
 #include <algorithm>
 #include <cctype>
+#include <random>
 #include <gpkg.h>
 #include <locale>
 #include <limits>
@@ -685,14 +686,18 @@ std::string lowercaseString( const std::string &str )
 // from https://stackoverflow.com/questions/440133/how-do-i-create-a-random-alpha-numeric-string-in-c
 std::string randomString( size_t length )
 {
-  auto randchar = []() -> char
+  // not rand(): without a seed it yields the same names in every process,
+  // and a seeded state would be shared with forked child processes
+  std::random_device randomDevice;
+  auto randchar = [&randomDevice]() -> char
   {
     const char charset[] =
     "0123456789"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     "abcdefghijklmnopqrstuvwxyz";
     const size_t max_index = ( sizeof( charset ) - 1 );
-    return charset[ rand() % max_index ];
+    std::uniform_int_distribution<size_t> distribution( 0, max_index - 1 );
+    return charset[ distribution( randomDevice ) ];
   };
   std::string str( length, 0 );
   std::generate_n( str.begin(), length, randchar );

@@ -9,6 +9,8 @@
 
 #include "geodiffutils.hpp"
 
+#include <fstream>
+
 TEST( UtilsTest, test_unicode )
 {
   std::string diffSource = pathjoin( testdir(), "utf_test_ščé", "changes.diff" );
@@ -23,6 +25,38 @@ TEST( UtilsTest, test_unicode )
   EXPECT_TRUE( fileContains( json, "geodiff" ) );
 
   printFileToStdout( "CUCO.JSON", json );
+}
+
+TEST( UtilsTest, test_random_string_ignores_rand_state )
+{
+  // every new process starts with the same rand() state
+  srand( 1 );
+  std::string first = randomString( 6 );
+  srand( 1 );
+  std::string second = randomString( 6 );
+
+  EXPECT_EQ( first.size(), 6 );
+  EXPECT_NE( first, second );
+}
+
+TEST( UtilsTest, test_make_copy_tmp_file_ignores_rand_state )
+{
+  makedir( pathjoin( tmpdir(), "test_make_copy_tmp_file" ) );
+  std::string source = pathjoin( testdir(), "base.gpkg" );
+  std::string output = pathjoin( tmpdir(), "test_make_copy_tmp_file", "copy.gpkg" );
+
+  // stands for the temporary file of another process with the same rand() state
+  srand( 1 );
+  std::string otherFile = tmpdir() + "geodiff_changeset" + std::to_string( rand() );
+  std::ofstream( otherFile ) << "other process";
+  ASSERT_TRUE( fileexists( otherFile ) );
+
+  srand( 1 );
+  EXPECT_EQ( GEODIFF_makeCopy( testContext(), "sqlite", "", source.c_str(), "sqlite", "", output.c_str() ), GEODIFF_SUCCESS );
+
+  // neither overwritten nor removed
+  EXPECT_TRUE( fileContains( otherFile, "other process" ) );
+  remove( otherFile.c_str() );
 }
 
 #ifdef WIN32

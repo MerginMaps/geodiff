@@ -303,7 +303,7 @@ static void makeCopy( const Context *context,
     throw GeoDiffException( "Cannot create driver " + dstDriverName );
   }
 
-  TmpFile tmpFileChangeset( tmpdir( ) + "geodiff_changeset" + std::to_string( rand() ) );
+  TmpFile tmpFileChangeset( tmpdir( ) + "geodiff_changeset" + randomString( 6 ) );
 
   // open source
   std::map<std::string, std::string> connSrc;
