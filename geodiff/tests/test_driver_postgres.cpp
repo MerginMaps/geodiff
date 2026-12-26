@@ -936,6 +936,31 @@ TEST( PostgresDriverTest, test_multipart_geometries )
   PQfinish( c );
 }
 
+TEST( PostgresDriverTest, test_generic_geometry_type )
+{
+  std::string conninfo = pgTestConnInfo();
+  execSqlCommandsFromString( conninfo,
+                             "DROP SCHEMA IF EXISTS gd_generic_geom CASCADE; CREATE SCHEMA gd_generic_geom;"
+                             "CREATE TABLE gd_generic_geom.test ( fid SERIAL PRIMARY KEY, geom geometry(GEOMETRY, 4326), geomzm geometry(GEOMETRYZM, 4326) );" );
+
+  DriverParametersMap params;
+  params["conninfo"] = conninfo;
+  params["base"] = "gd_generic_geom";
+  std::unique_ptr<Driver> driver( Driver::createDriver( static_cast<Context *>( testContext() ), "postgres" ) );
+  ASSERT_TRUE( driver );
+  driver->open( params );
+
+  TableSchema tbl = driver->tableSchema( "test" );
+  ASSERT_EQ( tbl.columns.size(), 3 );
+  EXPECT_EQ( tbl.columns[1].geomType, "GEOMETRY" );
+  EXPECT_EQ( tbl.columns[1].geomSrsId, 4326 );
+  EXPECT_FALSE( tbl.columns[1].geomHasZ );
+  EXPECT_FALSE( tbl.columns[1].geomHasM );
+  EXPECT_EQ( tbl.columns[2].geomType, "GEOMETRY" );
+  EXPECT_TRUE( tbl.columns[2].geomHasZ );
+  EXPECT_TRUE( tbl.columns[2].geomHasM );
+}
+
 TEST( PostgresDriverTest, test_3d_geometries )
 {
   std::string conninfo = pgTestConnInfo();
