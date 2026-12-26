@@ -10,6 +10,7 @@
 
 #include "json.hpp"
 #include "geodiffutils.hpp"
+#include "changesetreader.h"
 
 bool _test(
   const std::string &baseX,
@@ -689,6 +690,48 @@ TEST( ConcurrentCommitsSqlite3Test, test_no_rebase_needed )
                  1,
                  false // expecting empty changeset
                ) );
+}
+
+TEST( ConcurrentCommitsSqlite3Test, test_fid_above_int32 )
+{
+  std::cout << "both insert the same fid and edit the same row, with fids that do not fit in 32 bits" << std::endl;
+  makedir( pathjoin( tmpdir(), "fid_above_int32" ) );
+  std::string baseTheirs = pathjoin( tmpdir(), "fid_above_int32", "base_theirs.bin" );
+  std::string baseOurs = pathjoin( tmpdir(), "fid_above_int32", "base_ours.bin" );
+  std::string rebased = pathjoin( tmpdir(), "fid_above_int32", "rebased.bin" );
+  std::string conflict = pathjoin( tmpdir(), "fid_above_int32", "conflict.json" );
+
+  const int64_t updatedFid = 3000000000;
+  const int64_t insertedFid = 77194629200;
+  ChangesetTable table;
+  table.name = "foo";
+  table.primaryKeys = { true, false };
+
+  auto changes = [&]( const std::string & value )
+  {
+    return std::vector<ChangesetEntry>
+    {
+      ChangesetEntry::make( &table, ChangesetEntry::OpUpdate, { Value::makeInt( updatedFid ), Value::makeText( "base" ) }, { Value(), Value::makeText( value ) } ),
+      ChangesetEntry::make( &table, ChangesetEntry::OpInsert, {}, { Value::makeInt( insertedFid ), Value::makeText( value ) } )
+    };
+  };
+  writeSingleTableChangeset( baseTheirs, table, changes( "theirs" ) );
+  writeSingleTableChangeset( baseOurs, table, changes( "ours" ) );
+
+  ASSERT_EQ( GEODIFF_createRebasedChangesetEx( testContext(), "sqlite", "", "", baseOurs.c_str(), baseTheirs.c_str(), rebased.c_str(), conflict.c_str() ), GEODIFF_SUCCESS );
+
+  ChangesetReader reader;
+  ASSERT_TRUE( reader.open( rebased ) );
+  ChangesetEntry entry;
+  ASSERT_TRUE( reader.nextEntry( entry ) );
+  EXPECT_EQ( entry.op, ChangesetEntry::OpUpdate );
+  EXPECT_EQ( entry.oldValues[0].getInt(), updatedFid );
+  ASSERT_TRUE( reader.nextEntry( entry ) );
+  EXPECT_EQ( entry.op, ChangesetEntry::OpInsert );
+  EXPECT_EQ( entry.newValues[0].getInt(), insertedFid + 1 );
+  EXPECT_FALSE( reader.nextEntry( entry ) );
+
+  EXPECT_TRUE( fileContains( conflict, "\"fid\": \"3000000000\"" ) );
 }
 
 int main( int argc, char **argv )

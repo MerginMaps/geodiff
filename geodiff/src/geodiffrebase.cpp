@@ -28,7 +28,7 @@
 #include <fstream>
 #include <sstream>
 
-static void dump_set( const std::set<int> &data, std::ostringstream &ret )
+static void dump_set( const std::set<int64_t> &data, std::ostringstream &ret )
 {
   if ( data.empty() )
     ret << "--none --";
@@ -48,9 +48,9 @@ static void dump_set( const std::set<int> &data, std::ostringstream &ret )
  */
 struct TableRebaseInfo
 {
-  std::set<int> inserted;           //!< pkeys that were inserted
-  std::set<int> deleted;            //!< pkeys that were deleted
-  std::map<int, std::vector<Value> > updated;  //!< new column values for each recorded row (identified by pkey)
+  std::set<int64_t> inserted;           //!< pkeys that were inserted
+  std::set<int64_t> deleted;            //!< pkeys that were deleted
+  std::map<int64_t, std::vector<Value> > updated;  //!< new column values for each recorded row (identified by pkey)
 
   void dump( std::ostringstream &ret )
   {
@@ -59,7 +59,7 @@ struct TableRebaseInfo
     ret << "  deleted  ";
     dump_set( deleted, ret );
     ret << "  updated  ";
-    std::set<int> updatedPkeys;
+    std::set<int64_t> updatedPkeys;
     for ( auto pk : updated )
       updatedPkeys.insert( pk.first );
     dump_set( updatedPkeys, ret );
@@ -97,35 +97,35 @@ struct RebaseMapping
 {
 
   // table name -> old fid --> new fid
-  std::map<std::string, std::map < int, int > > mapIds;
+  std::map<std::string, std::map < int64_t, int64_t > > mapIds;
 
   // table name -> set of fids of inserts that have been untouched
   // (this is important because our mapping could cause FID conflicts
   // with FIDs that weren't previously in conflict, e.g. if 4,5,6
   // get mapped 4->6, 5->7 then the original 6 will need to be remapped
   // too: 6->8)
-  std::map<std::string, std::set<int> > unmappedInsertIds;
+  std::map<std::string, std::set<int64_t> > unmappedInsertIds;
 
   // special pkey value for deleted rows
-  static const int INVALID_FID = -1;
+  static const int64_t INVALID_FID = -1;
 
-  void addPkeyMapping( const std::string &table, int id, int id2 )
+  void addPkeyMapping( const std::string &table, int64_t id, int64_t id2 )
   {
     auto ids = mapIds.find( table );
     if ( ids == mapIds.end() )
     {
-      std::map < int, int  > newSet;
-      newSet.insert( std::pair<int, int>( id, id2 ) );
+      std::map < int64_t, int64_t  > newSet;
+      newSet.insert( std::pair<int64_t, int64_t>( id, id2 ) );
       mapIds[table] = newSet;
     }
     else
     {
-      std::map < int, int  > &oldSet = ids->second;
-      oldSet.insert( std::pair<int, int>( id, id2 ) );
+      std::map < int64_t, int64_t  > &oldSet = ids->second;
+      oldSet.insert( std::pair<int64_t, int64_t>( id, id2 ) );
     }
   }
 
-  bool hasOldPkey( const std::string &table, int id ) const
+  bool hasOldPkey( const std::string &table, int64_t id ) const
   {
     auto mapId = mapIds.find( table );
     if ( mapId == mapIds.end() )
@@ -134,13 +134,13 @@ struct RebaseMapping
     }
     else
     {
-      const std::map < int, int  > &ids = mapId->second;
+      const std::map < int64_t, int64_t  > &ids = mapId->second;
       auto fid =  ids.find( id );
       return fid != ids.end();
     }
   }
 
-  int getNewPkey( const std::string &table, int id ) const
+  int64_t getNewPkey( const std::string &table, int64_t id ) const
   {
     auto ids = mapIds.find( table );
     if ( ids == mapIds.end() )
@@ -149,7 +149,7 @@ struct RebaseMapping
     }
     else
     {
-      const std::map < int, int  > &oldSet = ids->second;
+      const std::map < int64_t, int64_t  > &oldSet = ids->second;
       auto a = oldSet.find( id );
       if ( a == oldSet.end() )
         throw GeoDiffException( "internal error: _get_new MappingIds" );
@@ -191,9 +191,9 @@ struct RebaseMapping
 ///////////////////////////////////////
 
 
-int _get_primary_key( const ChangesetEntry &entry )
+int64_t _get_primary_key( const ChangesetEntry &entry )
 {
-  int fid;
+  int64_t fid;
   int nFidColumn;
   get_primary_key( entry, fid, nFidColumn );
   return fid;
@@ -216,7 +216,7 @@ int _parse_old_changeset(
       continue;
     }
 
-    int pk = _get_primary_key( entry );
+    int64_t pk = _get_primary_key( entry );
 
     TableRebaseInfo &tableInfo = dbInfo.tables[tableName];
 
@@ -247,10 +247,10 @@ int _find_mapping_for_new_changeset(
 {
   // figure out first free primary key value when rebasing for each table
   // TODO: should we consider all rows in the table instead of just the inserts? (maybe not needed - those were available in the other source too)
-  std::map<std::string, int> freeIndices;
+  std::map<std::string, int64_t> freeIndices;
   for ( auto mapId : dbInfo.tables )
   {
-    const std::set < int > &oldSet = mapId.second.inserted;
+    const std::set < int64_t > &oldSet = mapId.second.inserted;
     if ( oldSet.empty() )
       continue;  // TODO: or set 0 to free indices??
 
@@ -276,7 +276,7 @@ int _find_mapping_for_new_changeset(
 
     if ( entry.op == ChangesetEntry::OpInsert )
     {
-      int pk = _get_primary_key( entry );
+      int64_t pk = _get_primary_key( entry );
 
       if ( tableInfo.inserted.find( pk ) != tableInfo.inserted.end() )
       {
@@ -298,7 +298,7 @@ int _find_mapping_for_new_changeset(
     }
     else if ( entry.op == ChangesetEntry::OpUpdate )
     {
-      int pk = _get_primary_key( entry );
+      int64_t pk = _get_primary_key( entry );
 
       if ( tableInfo.deleted.find( pk ) != tableInfo.deleted.end() )
       {
@@ -308,7 +308,7 @@ int _find_mapping_for_new_changeset(
     }
     else if ( entry.op == ChangesetEntry::OpDelete )
     {
-      int pk = _get_primary_key( entry );
+      int64_t pk = _get_primary_key( entry );
 
       if ( tableInfo.deleted.find( pk ) != tableInfo.deleted.end() )
       {
@@ -325,12 +325,12 @@ int _find_mapping_for_new_changeset(
     std::string tableName = pair.first;
 
     // make a set of all new pkeys
-    std::set<int> usedNewPkeys;
+    std::set<int64_t> usedNewPkeys;
     for ( auto oldNewPair : mapping.mapIds[tableName] )
       usedNewPkeys.insert( oldNewPair.second );
 
-    std::set<int> pkeys = pair.second;
-    for ( int pk : pkeys )
+    std::set<int64_t> pkeys = pair.second;
+    for ( int64_t pk : pkeys )
     {
       if ( usedNewPkeys.find( pk ) != usedNewPkeys.end() )
       {
@@ -363,8 +363,8 @@ bool _handle_insert( const ChangesetEntry &entry, const RebaseMapping &mapping, 
   outEntry.newValues.resize( numColumns );
 
   // resolve primary key and patched primary key
-  int pk = _get_primary_key( entry );
-  int newPk = pk;
+  int64_t pk = _get_primary_key( entry );
+  int64_t newPk = pk;
 
   if ( mapping.hasOldPkey( entry.table->name, pk ) )
   {
@@ -395,8 +395,8 @@ bool _handle_delete( const ChangesetEntry &entry, const RebaseMapping &mapping,
   outEntry.oldValues.resize( numColumns );
 
   // resolve primary key and patched primary key
-  int pk = _get_primary_key( entry );
-  int newPk = pk;
+  int64_t pk = _get_primary_key( entry );
+  int64_t newPk = pk;
 
   if ( mapping.hasOldPkey( entry.table->name, pk ) )
   {
@@ -466,10 +466,10 @@ bool _handle_update( const ChangesetEntry &entry, const RebaseMapping &mapping,
   outEntry.newValues.resize( numColumns );
 
   // get values from patched (new) master
-  int pk = _get_primary_key( entry );
+  int64_t pk = _get_primary_key( entry );
   if ( mapping.hasOldPkey( entry.table->name, pk ) )
   {
-    int newPk = mapping.getNewPkey( entry.table->name, pk );
+    int64_t newPk = mapping.getNewPkey( entry.table->name, pk );
     if ( newPk == RebaseMapping::INVALID_FID )
     {
       // our UPDATE conflicts with their DELETE: record as conflict, delete wins
