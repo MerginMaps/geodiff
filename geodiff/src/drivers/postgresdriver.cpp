@@ -234,6 +234,11 @@ static void extractGeometryTypeDetails( const std::string &geomType, const std::
     { "GEOMETRYCOLLECTIONM",  { "GEOMETRYCOLLECTION", false, true  } },
     { "GEOMETRYCOLLECTIONZM", { "GEOMETRYCOLLECTION", true,  true  } },
 
+    { "GEOMETRY",   { "GEOMETRY", false, false } },
+    { "GEOMETRYZ",  { "GEOMETRY", true,  false } },
+    { "GEOMETRYM",  { "GEOMETRY", false, true  } },
+    { "GEOMETRYZM", { "GEOMETRY", true,  true  } },
+
     // TODO: curve geometries
   };
 
