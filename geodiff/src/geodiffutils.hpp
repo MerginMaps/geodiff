@@ -138,7 +138,7 @@ int indexOf( const std::vector<std::string> &arr, const std::string &val );
 
 std::string concatNames( const std::vector<std::string> &names );
 
-void get_primary_key( const ChangesetEntry &entry, int &fid, int &nColumn );
+void get_primary_key( const ChangesetEntry &entry, int64_t &fid, int &nColumn );
 
 
 //! Returns value of an environment variable - or returns default value if it is not set
@@ -238,14 +238,14 @@ class ConflictItem
 class ConflictFeature
 {
   public:
-    ConflictFeature( int pk, const std::string &tableName );
+    ConflictFeature( int64_t pk, const std::string &tableName );
     bool isValid() const;
     void addItem( const ConflictItem &item );
     const std::string &tableName() const;
-    int pk() const;
+    int64_t pk() const;
     const std::vector<ConflictItem> &items() const;
   private:
-    int mPk;
+    int64_t mPk;
     std::string mTableName;
     std::vector<ConflictItem> mItems;
 };

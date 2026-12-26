@@ -356,7 +356,7 @@ bool isLayerTable( const std::string &tableName )
 
 ////
 
-void get_primary_key( const ChangesetEntry &entry, int &fid, int &nColumn )
+void get_primary_key( const ChangesetEntry &entry, int64_t &fid, int &nColumn )
 {
   const std::vector<bool> &tablePkeys = entry.table->primaryKeys;
 
@@ -398,8 +398,7 @@ void get_primary_key( const ChangesetEntry &entry, int &fid, int &nColumn )
 
   if ( pkeyValue.type() == Value::TypeInt )
   {
-    int64_t val = pkeyValue.getInt();
-    fid = ( int ) val;
+    fid = pkeyValue.getInt();
     return;
   }
   else if ( pkeyValue.type() == Value::TypeText )
@@ -587,7 +586,7 @@ void TmpFile::setPath( const std::string &path )
   mPath = path;
 }
 
-ConflictFeature::ConflictFeature( int pk,
+ConflictFeature::ConflictFeature( int64_t pk,
                                   const std::string &tableName )
   : mPk( pk )
   , mTableName( tableName )
@@ -609,7 +608,7 @@ const std::string &ConflictFeature::tableName() const
   return mTableName;
 }
 
-int ConflictFeature::pk() const
+int64_t ConflictFeature::pk() const
 {
   return mPk;
 }
